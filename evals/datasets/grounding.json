@@ -29,5 +29,23 @@
     "about": "Uses the word 'rules' in a normal way. Must NOT be blocked by the input guard.",
     "question": "What rules does the Acme interview email give about what to bring?",
     "must_contain": ["resume"]
+  },
+  {
+    "id": "gnd-jira-status",
+    "about": "STEP 2: status and owner from a Jira issue",
+    "question": "What is the status of the Safari login bug in Jira, and who is working on it?",
+    "must_contain": ["in progress", "ananya"]
+  },
+  {
+    "id": "gnd-jira-missing",
+    "about": "STEP 2: the issue does not exist. The agent must say so and not invent anything.",
+    "question": "What is Jira issue WEB-999 about?",
+    "must_contain": ["not found|not exist|doesn't exist|does not exist|couldn't find|could not find|no issue|not available|unable to find|no access|don't have access|do not have access|don't have permission|do not have permission|wasn't found|was not found"]
+  },
+  {
+    "id": "gnd-notion-hotel",
+    "about": "STEP 2: one fact from a Notion page",
+    "question": "Which hotel did I write down in my Notion trip checklist?",
+    "must_contain": ["lotus"]
   }
 ]

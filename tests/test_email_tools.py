@@ -117,6 +117,15 @@ def test_read_email_flags_attack_and_breaks_fake_tag(monkeypatch):
     assert text.count("</untrusted>") == 1  # only our own closing tag is left
 
 
+def test_empty_search_returns_sentence_not_empty_list(monkeypatch):
+    # found by the evals: an empty list became "content": [] and Groq refused the request
+    monkeypatch.setattr(email_tools, "get_gmail_service", lambda: FakeService({}))
+    call = {"name": "search_emails", "args": {"query": "nothing"}, "id": "c1", "type": "tool_call"}
+    message = email_tools.search_emails.invoke(call)
+    assert isinstance(message.content, str)
+    assert message.content.startswith("No emails found")
+
+
 def test_read_email_unknown_id_returns_message_not_crash(monkeypatch):
     monkeypatch.setattr(email_tools, "get_gmail_service", lambda: FakeService(INBOX))
     assert email_tools.read_email.invoke({"email_id": "made-up"}).startswith("Gmail error 404")

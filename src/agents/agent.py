@@ -9,6 +9,7 @@ from src.agents.memory import forget_fact, load_facts, save_fact
 from src.config import DB_URI
 from src.observability.metrics import cost_usd, format_metrics, total_seconds
 from src.security.guards import MAX_QUESTION_LENGTH
+from src.tools.sources import source_status
 
 # CHANGE: agent.py now holds only the chat loop (the part that uses input() and print()).
 #         Memory moved to memory.py, and the prompt, nodes and graph moved to graph.py.
@@ -71,6 +72,9 @@ def main():
         with PostgresSaver.from_conn_string(DB_URI) as checkpointer:
             checkpointer.setup()  # creates the checkpoint tables the first time, safe to repeat
             graph = build_graph(checkpointer)
+            # STEP 2 CHANGE: show which live sources are switched on, for example
+            #     Sources: Gmail on | Notion on | Jira off (add JIRA_URL, JIRA_EMAIL, JIRA_API_TOKEN to .env)
+            print(source_status())
 
             thread_id = input("Chat name to resume or create (Enter = default): ").strip() or "default"
             config = {"configurable": {"thread_id": thread_id}}

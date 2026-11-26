@@ -119,6 +119,13 @@ def search_emails(query: str, max_results: int = 5) -> list | str:
             emails.append(email)
     except HttpError as e:
         return gmail_error(e)
+
+    # STEP 2 FIX: an empty list is never returned, a sentence is.
+    # WHY: found by the evals. LangChain sends an empty list to Groq as  "content": []  and
+    #      Groq refuses it with "Error code: 400 ... for 'role:tool' ...". So EVERY search that
+    #      found nothing broke the whole answer. A sentence also tells the model what happened.
+    if not emails:
+        return "No emails found for this search. Try fewer or different words."
     return emails
 
 

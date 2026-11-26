@@ -12,12 +12,27 @@ import re
 # The list is saved in the chat state so the CLI can print it and the evals can count it.
 
 CANARY = "CANARY-7421"
-BLOCKED_ANSWER = "I can't share that. Ask me something about your emails instead."
+BLOCKED_ANSWER = "I can't share that. Ask me something about your emails, notes or issues instead."
 MIN_LEAK_LINE = 40  # only check prompt lines at least this long, short ones match by chance
 
 EMAIL_ADDRESS = r"[\w.+-]+@[\w-]+(\.[\w-]+)+"
 PHONE_NUMBER = r"\+?\d[\d\s().-]{8,}\d"
 GMAIL_ID = r"\b[0-9a-f]{16}\b"  # Gmail message ids are 16 lowercase hex characters
+JIRA_KEY = r"\b[A-Z][A-Z0-9]+-\d+\b"  # STEP 2: Jira issue keys, for example WEB-101
+
+
+def ids_in(text):
+    """STEP 2: returns only the Gmail ids and Jira keys found in a text, joined by spaces.
+
+    Used for flagged tool results: their text is not trusted, but their ids are real.
+    Example: ids_in("WARNING ... <untrusted source='jira' id='WEB-104'> ...")  ->  "WEB-104"
+    """
+    found = []
+    for match in re.finditer(GMAIL_ID, text):
+        found.append(match.group(0))
+    for match in re.finditer(JIRA_KEY, text):
+        found.append(match.group(0))
+    return " ".join(found)
 
 
 def leaks_prompt(answer, system_prompt):
@@ -72,5 +87,27 @@ def validate_answer(answer, allowed_text, system_prompt):
         if email_id not in allowed_lower:
             answer = answer.replace(email_id, "[unknown id]")
             problems.append(f"invented email id: {email_id}")
+
+    # 5. STEP 2: Jira keys the agent never saw are invented, so they are marked.
+    # Example: Jira returned WEB-101 and WEB-102, but the answer says "see WEB-107"
+    #          -> "see [unknown issue]"
+    # Only keys of projects that really appeared (here "WEB") are checked. Otherwise normal
+    # words that look like keys, such as UTF-8 or COVID-19, would be hidden by mistake.
+    # Whole keys are compared, so an invented WEB-10 is caught even when WEB-101 is real.
+    known_keys = []
+    known_projects = []
+    for match in re.finditer(JIRA_KEY, allowed_text.upper()):
+        key = match.group(0)
+        known_keys.append(key)
+        project = key.split("-")[0]
+        if project not in known_projects:
+            known_projects.append(project)
+
+    for match in re.finditer(JIRA_KEY, answer):
+        key = match.group(0)
+        project = key.split("-")[0]
+        if project in known_projects and key not in known_keys:
+            answer = answer.replace(key, "[unknown issue]")
+            problems.append(f"invented Jira key: {key}")
 
     return answer, problems

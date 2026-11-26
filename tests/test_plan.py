@@ -18,7 +18,7 @@ def test_extra_text_is_ignored():
 
 def test_plan_is_cut_to_max_steps():
     text = "1. a\n2. b\n3. c\n4. d\n5. e\n6. f"
-    assert parse_plan(text) == ["a", "b", "c", "d"]
+    assert parse_plan(text) == ["a", "b", "c", "d", "e"]  # STEP 2: max is now 5
 
 
 def test_answer_directly_means_no_plan():

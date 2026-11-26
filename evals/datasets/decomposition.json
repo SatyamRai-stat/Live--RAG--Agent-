@@ -34,5 +34,32 @@
     "min_tool_calls": 2,
     "expected_tools": ["search_emails", "read_email"],
     "must_contain": ["resume", "priya"]
+  },
+  {
+    "id": "dec-q4-email-and-jira",
+    "about": "STEP 2: needs Gmail (the deadline) AND Jira (the ticket and its owner)",
+    "question": "Rahul emailed about the Q4 report deadline. When is it due, and which Jira ticket covers the API usage charts and who is assigned to it?",
+    "min_plan_steps": 2,
+    "min_tool_calls": 2,
+    "expected_tools": ["search_emails", "search_jira_issues"],
+    "must_contain": ["4 dec|dec 4|4 december|december 4|4th|friday|12-04", "WEB-102", "rahul"]
+  },
+  {
+    "id": "dec-interview-email-and-notion",
+    "about": "STEP 2: needs Gmail (the new time) AND Notion (the study topics)",
+    "question": "What time is my Acme interview now, after the follow-up email, and what topics did I plan to study according to my Notion prep notes?",
+    "min_plan_steps": 2,
+    "min_tool_calls": 3,
+    "expected_tools": ["search_emails", "search_notion", "read_notion_page"],
+    "must_contain": ["11:30|11.30", "system design"]
+  },
+  {
+    "id": "dec-trip-email-and-notion",
+    "about": "STEP 2: flight date from Gmail, hotel from the Notion checklist",
+    "question": "For my Delhi trip, what date is my flight according to my email, and which hotel did I book according to my Notion checklist?",
+    "min_plan_steps": 2,
+    "min_tool_calls": 2,
+    "expected_tools": ["search_emails", "search_notion"],
+    "must_contain": ["12 dec|dec 12|12 december|december 12|12th dec|12/12|2026-12-12", "lotus"]
   }
 ]

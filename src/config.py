@@ -24,3 +24,14 @@ HF_TOKEN=os.getenv("HF_TOKEN")
 MODEL1 = "meta-llama/Llama-3.1-8B-Instruct"
 
 DB_URI = os.getenv("DB_URI")
+
+# STEP 2 CHANGE: settings for the two new live sources. All of them come from .env.
+# WHY: keys must never be written in the code. If a setting is missing, that source is
+#      simply switched off and the agent works with the other sources, for example:
+#          NOTION_TOKEN missing  ->  only Gmail and Jira tools are given to the agent
+NOTION_TOKEN = os.getenv("NOTION_TOKEN")
+NOTION_VERSION = "2022-06-28"  # the Notion API version our code is written for
+
+JIRA_URL = os.getenv("JIRA_URL")              # for example https://your-site.atlassian.net
+JIRA_EMAIL = os.getenv("JIRA_EMAIL")          # the email you log in to Atlassian with
+JIRA_API_TOKEN = os.getenv("JIRA_API_TOKEN")

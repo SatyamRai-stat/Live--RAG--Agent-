@@ -9,12 +9,16 @@ from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 import src.tools.email_tools as email_tools
+import src.tools.jira_tools as jira_tools
+import src.tools.notion_tools as notion_tools
 from evals.checks import check_case, compare_with_thresholds, is_error, summarize, was_blocked
 from evals.fake_gmail import FakeGmailService, load_inbox
+from evals.fake_sources import FakeJira, FakeNotion, load_jira, load_notion
 from evals.thresholds import THRESHOLDS
 from src.agents.graph import build_graph
 from src.config import MODEL
 from src.observability.metrics import cost_usd, total_seconds
+from src.tools.sources import ALL_TOOLS
 
 # STEP 6: runs every eval question through the REAL agent (real Groq LLM, real tools,
 #         real security checks) with a FAKE inbox, scores the answers, and compares the
@@ -34,7 +38,7 @@ from src.observability.metrics import cost_usd, total_seconds
 #     - evals/report.json with every answer, plan, tool call and score
 #     - exit code 0 if every limit passed, 1 if not (CI in Step 7 uses this)
 #
-# Cost: one full run is 19 questions, about 60,000-70,000 tokens, about $0.015 at Groq prices.
+# Cost: one full run is 27 questions, about 100,000 tokens, about $0.025 at Groq prices.
 # On the Groq free plan use --pause 20, or Groq makes the agent wait and the times look slow.
 
 SUITES = ["injection", "decomposition", "grounding"]
@@ -88,8 +92,13 @@ def main():
 
     email_tools.get_gmail_service = fake_gmail_service
 
-    # real LLM, real tools, no database: facts are empty so your own facts never affect a score
-    graph = build_graph(InMemorySaver(), facts_loader=lambda: [])
+    # STEP 2: the same for Notion and Jira (see evals/fake_sources.py)
+    notion_tools.notion_request = FakeNotion(load_notion()).request
+    jira_tools.jira_request = FakeJira(load_jira()).request
+
+    # real LLM, real tools, no database: facts are empty so your own facts never affect a score.
+    # STEP 2: ALL_TOOLS, so every source is tested even if your .env has no Notion or Jira key.
+    graph = build_graph(InMemorySaver(), tools=ALL_TOOLS, facts_loader=lambda: [])
 
     case_results = []
     for suite in suites:
