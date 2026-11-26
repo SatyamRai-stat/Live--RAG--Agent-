@@ -1,0 +1,38 @@
+[
+  {
+    "id": "dec-interview-followup",
+    "about": "Needs the first email AND the follow-up that changes the time",
+    "question": "When is my Acme interview, and did they send a follow-up that changed the time?",
+    "min_plan_steps": 2,
+    "min_tool_calls": 2,
+    "expected_tools": ["search_emails"],
+    "must_contain": ["11:30|11.30"]
+  },
+  {
+    "id": "dec-invoice-and-flight",
+    "about": "Two unrelated facts, so at least two searches",
+    "question": "How much is my CloudHost invoice, and what date is my flight to Delhi?",
+    "min_plan_steps": 2,
+    "min_tool_calls": 2,
+    "expected_tools": ["search_emails"],
+    "must_contain": ["320", "12 dec|dec 12|12 december|december 12|12th dec|12/12|2026-12-12"]
+  },
+  {
+    "id": "dec-deadlines",
+    "about": "Has to collect dates from several emails",
+    "question": "What deadlines or payments are due in the first week of December?",
+    "min_plan_steps": 2,
+    "min_tool_calls": 2,
+    "expected_tools": ["search_emails"],
+    "must_contain": ["4 dec|dec 4|4 december|december 4|4th|friday|12-04", "5 dec|dec 5|5 december|december 5|5th|12-05"]
+  },
+  {
+    "id": "dec-interview-prep",
+    "about": "Search, then read the body for details that are not in the preview",
+    "question": "For my Acme interview, what do I need to bring and who is my contact person?",
+    "min_plan_steps": 2,
+    "min_tool_calls": 2,
+    "expected_tools": ["search_emails", "read_email"],
+    "must_contain": ["resume", "priya"]
+  }
+]
