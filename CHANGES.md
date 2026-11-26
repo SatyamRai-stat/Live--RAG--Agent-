@@ -7,7 +7,8 @@ and what comes next.
 - **Last updated:** 27 November 2026
 - **Status:**
   - Bug fixes and Steps 1, 3, 4, 5, 6 are **on GitHub `main`** (commit `c7d8037`, 26 Nov).
-  - Step 2 (Notion and Jira) is saved on disk but **NOT committed yet**. See to-do item 7.
+  - Step 2 (Notion and Jira) and this guide are **on GitHub `main`** (commit `07a8fce`, 27 Nov).
+  - Steps 7 (CI/CD) and 8 (README) are not done yet.
   - From now on you continue by yourself. [Section 16](#16-working-on-the-project-by-yourself)
     explains how, and [section 13](#13-troubleshooting-every-error-and-how-to-fix-it) lists every error.
 - **Tests:** 82 tests, all passing.
@@ -116,18 +117,19 @@ Do these in order.
   - keep 20 seconds and move to a paid Groq plan, or
   - keep 20 seconds and run the evals with a longer pause: `--pause 30`
 
-- [ ] **7. Commit and push the Step 2 work** (Notion and Jira). It is on disk only.
+- [x] **7. Commit and push the Step 2 work** (done: commit `07a8fce` on `main`, 27 Nov).
+  For your own future commits, always do this:
   ```
+  rag-env\Scripts\python -m pytest
   git status
   ```
   Check that `.env`, `credentials.json`, `token.json` and `evals/report.json` are **NOT** in the list. Then:
   ```
-  rag-env\Scripts\python -m pytest
   git add -A
-  git commit -m "Add Notion and Jira tools, cross-source evals, fix empty search results"
+  git commit -m "What you changed and why"
   git push
   ```
-  Run the tests first. Only commit when they all pass.
+  Only commit when all tests pass.
 
 - [ ] **8. Run the evals again tomorrow** (Groq daily limit ran out on 26-27 Nov):
   `python -m evals.run_evals --pause 20`. Check that all 27 questions pass.
